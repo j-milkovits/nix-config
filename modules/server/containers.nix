@@ -62,7 +62,7 @@ in
 
       # personal finance
       containers.actual = {
-        image = "ghcr.io/actualbudget/actual:26.11.0@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6";
+        image = "ghcr.io/actualbudget/actual:26.12.0@sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316";
         # localhost only, caddy terminates tls in front of it (modules/server/proxy.nix)
         ports = [ "127.0.0.1:5006:5006" ];
         volumes = [ "${stateDir "actual"}:/data" ];
@@ -71,7 +71,7 @@ in
 
       # recipes
       containers.mealie = {
-        image = "ghcr.io/mealie-recipes/mealie:v3.30.0@sha256:90f83da6f3ab0a421efc827118a556168573930105f13fa3321768f42163d784";
+        image = "ghcr.io/mealie-recipes/mealie:v3.32.0@sha256:fcf6e2da559d9cc5f8409218c735a5d95d41ba3dfb1796013807acea8258a112";
         ports = [ "127.0.0.1:9000:9000" ];
         volumes = [ "${stateDir "mealie"}:/app/data" ];
         environment = commonEnv // {
