@@ -41,6 +41,7 @@ in
   # one cursor and one size for hyprland, gtk apps and xwayland
   # from nixpkgs, which has it on the binary cache - the catppuccin module's own build runs locally on every update
   home.pointerCursor = {
+    enable = true;
     name = "catppuccin-${flavor}-${accent}-cursors";
     package = pkgs.catppuccin-cursors."${flavor}${lib.toSentenceCase accent}";
     size = 24;
