@@ -7,7 +7,10 @@ description: Plan the next week's meals in the self-hosted Mealie (mealie.home.j
 > one week of meals for one person from the recipes in Mealie, written as a proposal the user edits, then turned into one shopping list
 
 ## Access
-- same Mealie, token and curl function as the `mealie-import` skill: base url `https://mealie.home.jonas-milkovits.com/api`, token file `/run/secrets/mealie-api-token`, never printed
+- same Mealie and token as the `mealie-import` skill: base url `https://mealie.home.jonas-milkovits.com/api`, token file `/run/secrets/mealie-api-token`, never printed
+- every shell command starts with `curl`, `jq` or `python3` - a scheduled run allows nothing else, so no variables, no shell functions, no `cd` or redirections in front
+    - each call is a plain curl with the token flags inline: `curl -sS --variable tok@/run/secrets/mealie-api-token --expand-header "Authorization: Bearer {{tok:trim}}" https://mealie.home.jonas-milkovits.com/api/foods?perPage=-1`
+    - a body goes in with `-d '<json>'`, a response is saved with `-o <file>` in the working directory, processing pipes into `jq` or runs as `python3 -c` or `python3 <file>`
 - reads need no approval
 - writes: in an interactive session, show the plan or the list first and wait for the OK; in a scheduled run the prompt itself is the approval for exactly the two writes below, nothing else
 - never delete or change existing meal plan entries, recipes, foods or shopping list items
