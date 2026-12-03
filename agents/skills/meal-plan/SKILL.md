@@ -45,7 +45,8 @@ Each ends with a short summary (a few lines, plain text) that a notification can
 - **season:** no kale outside its season, use the salad's noted alternatives
 
 ### Write
-- `POST /households/mealplans` per entry: `{"date": "YYYY-MM-DD", "entryType": "lunch", "recipeId": "<id>"}`; a note-only entry uses `title` and `text` instead of `recipeId`
+- `POST /households/mealplans` per entry: `{"date": "YYYY-MM-DD", "entryType": "lunch", "recipeId": "<id>", "recipeScale": 1}`; a note-only entry uses `title` and `text` instead of `recipeId`
+- `recipeScale`: 1 for batch entries, the whole recipe cooked on Sunday; for a single meal, the planned portions / recipe servings rounded up to the next half, so the recipe page opens at what is cooked
 - read the week back and summarize: batches to cook on Sunday, the dinners, any Sunday prep, the estimated protein range per day
 
 ## Build the list
@@ -57,7 +58,7 @@ Each ends with a short summary (a few lines, plain text) that a notification can
 
 ### Amounts
 - a meal prep batch counts once per batch, whole recipe, however many entries share it
-- other recipes: planned portions / recipe servings, rounded up to the next half recipe
+- other recipes: the entry's `recipeScale`
 - a linked recipe contributes its own ingredients at the linked quantity (servings of the linked recipe / its servings), not itself
 - a linked recipe that is itself planned as a batch that week adds nothing - the batch already covers it
 - convert to one unit per food before merging: tbsp = 15 ml, tsp = 5 ml, a smoked tofu pack = 175 g, a protein powder serving = 30 g; count-based amounts stay counts
