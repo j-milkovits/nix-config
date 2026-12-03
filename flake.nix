@@ -2,14 +2,11 @@
   description = "NixOS system configuration of j-milkovits";
 
   inputs = {
-    # official NixOS package source, using nixos's 26.05 branch by default
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    # the few packages the stable channel cannot provide, taken per package and never as a whole (see mkHost)
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    # nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    # official NixOS package source, the 26.11 release branch
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       # keep inputs.nixpkgs of home-manager consistent with inputs.nixpkgs of flake
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -39,7 +36,7 @@
 
     # one flavour behind one option, across ~80 home-manager modules
     catppuccin = {
-      url = "github:catppuccin/nix/release-26.05";
+      url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -71,10 +68,7 @@
         nixpkgs.lib.nixosSystem {
           # ensure that all submodules receive the non-default arguments
           # the inputs too, so a host can import a module only it needs (hosts/wsl)
-          specialArgs = inputs // vars // {
-            # single packages the stable channel cannot provide, immich for now - nothing else comes from here
-            pkgs-unstable = import inputs.nixpkgs-unstable { system = "x86_64-linux"; };
-          };
+          specialArgs = inputs // vars;
 
           modules = [
             ./hosts/${hostName}
