@@ -45,7 +45,9 @@
 - `smartd` watches both disks by identity and posts to the phone through `modules/server/ntfy.nix`, the my book is left asleep between the nightly runs
 - the ironwolf's jms578 bridge is forced off `uas` onto `usb-storage` by a kernel param in `disko.nix`, the my book binds `usb-storage` on its own
 - archive and repository share the my book, losing it costs archive copy 2 and the local backup history at once
-- the repository is copied to a backblaze b2 bucket after every local run, so the service state has a copy outside the house - the archive does not, the barracuda in the desktop is its only other copy
+- the repository is copied to a hetzner storage box after every local run, so the service state has a copy outside the house - the archive does not, the barracuda in the desktop is its only other copy
+- the box keeps daily snapshots of itself for a week, made by hetzner and out of the server's reach, so a compromised server can wipe the restic repo on the box but not last night's snapshot of it
+- the box logs in with the server's ssh host key over sftp on port 23, and its own host key is pinned in `modules/server/backup.nix`
 
 #### Who owns which disk
 > three tools wrote the mounts, one rule decides which

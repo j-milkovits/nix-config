@@ -23,7 +23,7 @@ let
     (icon "svg/ntfy.svg" "sha256-XhFVsC6NgZ65AksSRN1janc5MJGNiKyRdgInX7nEKZE=")
     (icon "svg/papra.svg" "sha256-YRm+T9QTOcVxYen+T02xykVwRDJaIWaywWoQBQ3LYfE=")
     (icon "png/restic.png" "sha256-KbtcVMIIxeF7h80mtJjj7mZ62Ui/wDFw/o2A+liBo2w=")
-    (icon "svg/backblaze.svg" "sha256-/9jOhQi2qPqmvluo5HDBvYeNmyf+e4sKDvP0etn/v0E=")
+    (icon "svg/hetzner.svg" "sha256-rlKblUhqUquy74ECbD8Y+jLJt/kUtNJcJskcmbJfedY=")
   ];
 
   # one link per service, the monitor checks the container directly instead of looping out through dns and caddy
@@ -100,7 +100,7 @@ in
         # written by the hook in modules/server/backup.nix
         "Backups" = [
           { "Local" = backupStatus { job = "local"; icon = "restic.png"; description = "my book, nightly 03:00"; }; }
-          { "Offsite" = backupStatus { job = "offsite"; icon = "backblaze.svg"; description = "backblaze b2, after local"; }; }
+          { "Offsite" = backupStatus { job = "offsite"; icon = "hetzner.svg"; description = "hetzner storage box, after local"; }; }
         ];
       }
     ];

@@ -51,7 +51,7 @@
 | homepage | dashboard with the backup status | nixos module |
 | ntfy | push alerts to the phone: disk health, failed units | nixos module |
 
-- state on the m.2, bulk on the ironwolf, nightly restic to the my book and on to backblaze b2
+- state on the m.2, bulk on the ironwolf, nightly restic to the my book and on to a hetzner storage box
 - smartd watches both usb disks, a failed unit reaches the phone within minutes
 - modules in [modules/README.md](modules/README.md), network and disks in [hosts/README.md](hosts/README.md)
 

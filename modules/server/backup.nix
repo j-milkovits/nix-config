@@ -24,6 +24,10 @@ let
   # one password for both repositories, the recovery key decrypts secrets/server.yaml, so no second copy anywhere
   passwordFile = config.sops.secrets."restic-password".path;
 
+  # the hetzner storage box, sftp on port 23, logs in with the server's host key
+  storageBox = "u737234@u737234.your-storagebox.de";
+  offsiteOptions = [ "sftp.command='ssh ${storageBox} -p 23 -i /etc/ssh/ssh_host_ed25519_key -s sftp'" ];
+
   # sized by time-to-notice: a broken database shows on the next open, a missing document a year later
   # a snapshot only costs the blobs no newer one shares, so the long tail is cheap
   pruneOpts = [
@@ -49,14 +53,11 @@ in
 {
   sops.secrets."restic-password" = { };
 
-  # a b2 application key scoped to the one bucket, spoken to over the s3 api as restic recommends for b2
-  sops.secrets."b2-key-id" = { };
-  sops.secrets."b2-key" = { };
-  # the module hands the repository credentials in as an EnvironmentFile, a template keeps them on the /run/secrets tmpfs
-  sops.templates."restic-b2.env".content = ''
-    AWS_ACCESS_KEY_ID=${config.sops.placeholder."b2-key-id"}
-    AWS_SECRET_ACCESS_KEY=${config.sops.placeholder."b2-key"}
-  '';
+  # the box's host key, from `ssh-keyscan -p 23`
+  programs.ssh.knownHosts.storage-box = {
+    hostNames = [ "[u737234.your-storagebox.de]:23" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
+  };
 
   services.restic.backups = {
     # the my book, copy 2, the only job that reads the live files
@@ -84,7 +85,6 @@ in
       # the one time the my book is awake (modules/server/smartd.nix)
       backupCleanupCommand = "${systemctl} start ${lib.concatStringsSep " " stopUnits}; ${systemctl} restart smartd";
 
-
       timerConfig = {
         OnCalendar = "03:00";
         # a box that was off at 03:00 catches up on the next boot
@@ -95,12 +95,12 @@ in
       checkOpts = [ "--read-data-subset=10%" ];
     };
 
-    # backblaze b2, copy 3, the one that survives the house
+    # the hetzner storage box, copy 3
     # fed from the local repository, not from the live files, so the services stop once a night and not twice
     offsite = {
       inherit passwordFile pruneOpts;
-      repository = "s3:https://s3.eu-central-003.backblazeb2.com/jonasm-restic/restic";
-      environmentFile = config.sops.templates."restic-b2.env".path;
+      repository = "sftp:${storageBox}:restic";
+      extraOptions = offsiteOptions;
 
       # no paths, so the module emits no backup command - the copy in preStart below is the transfer
       paths = [ ];
@@ -109,8 +109,8 @@ in
       # the local job triggers this one on success, a timer would race the local run on a late boot
       timerConfig = null;
 
-      # structure only: egress is the one cost lever on b2, and the local leg already reads data back
-      checkOpts = [ "--with-cache" ];
+      # 2% of the data read back each night
+      checkOpts = [ "--read-data-subset=2%" ];
     };
   };
 
@@ -119,7 +119,7 @@ in
     # without a source it snapshots an empty bulk dir that retention then turns into the only copy
     restic-backups-local = {
       unitConfig.RequiresMountsFor = [ backupMount papraDocuments immichLibrary ];
-      # chains the offsite copy to a finished local run, a failed one leaves b2 as it was
+      # chains the offsite copy to a finished local run, a failed one leaves the box as it was
       unitConfig.OnSuccess = [ "restic-backups-offsite.service" ];
       # appends to the module's own postStop, unit options merge by concatenation
       serviceConfig.ExecStopPost = [ (writeStatus "local") ];
@@ -128,10 +128,9 @@ in
     restic-backups-offsite = {
       # the source repository lives on the nofail mount
       unitConfig.RequiresMountsFor = [ backupMount ];
-      # after the module's own init, copies every snapshot b2 does not have yet - blobs shared between snapshots go once
-      # target chunker params only matter for snapshots written straight into b2, and none ever are
+      # copies every snapshot the box does not have yet
       preStart = lib.mkAfter ''
-        ${restic} copy --from-repo ${localRepo} --from-password-file ${passwordFile}
+        ${restic}${lib.concatMapStrings (o: " -o ${o}") offsiteOptions} copy --from-repo ${localRepo} --from-password-file ${passwordFile}
       '';
       serviceConfig.ExecStopPost = [ (writeStatus "offsite") ];
     };

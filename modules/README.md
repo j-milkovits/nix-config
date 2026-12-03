@@ -27,7 +27,7 @@ modules/
 │   └── networking/
 │       └── networkmanager.nix
 ├── server/            # headless-server-only
-    ├── backup.nix     # restic, service state plus the papra documents and the immich library, nightly to the my book and to backblaze b2
+    ├── backup.nix     # restic, service state plus the papra documents and the immich library, nightly to the my book and to a hetzner storage box
     ├── containers.nix # podman + oci-containers, one entry per service (storage: hosts/README.md)
     ├── dashboard.nix  # homepage, links to every service, host resources and the backup status backup.nix writes
     ├── failures.nix   # OnFailure on every service unit, a crash is posted through ntfy.nix
