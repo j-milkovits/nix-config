@@ -15,13 +15,21 @@ let
   };
 
   # only the tools the skill needs, everything else is denied without a prompt
-  run = name: title: pkgs.writeShellScript "meal-plan-${name}" ''
+  # the summary goes to the journal and to a file, a failed claude run fails the unit and reaches the failure hook
+  run = name: pkgs.writeShellScript "meal-plan-${name}" ''
     summary=$(claude -p "${prompts.${name}}" --output-format text \
       --tools "Bash,Read,Skill" \
       --allowedTools "Bash(curl *)" "Bash(jq *)" "Bash(python3 *)" "Read" "Skill" \
       --permission-mode dontAsk --permission-prompts none \
       --max-budget-usd 2) # a brake for a run that loops, the subscription pays
-    ntfy-send "${title}" "$summary" default
+    status=$?
+    printf '%s\n' "$summary" | tee summary
+    exit $status
+  '';
+
+  # as root, the ntfy token is root-only - runs only after a successful run
+  notify = name: title: pkgs.writeShellScript "meal-plan-${name}-notify" ''
+    ntfy-send "${title}" "$(cat /run/meal-plan-${name}/summary)" default
   '';
 
   service = name: title: description: {
@@ -36,7 +44,8 @@ let
       # nothing of a run lands in the home
       RuntimeDirectory = "meal-plan-${name}";
       WorkingDirectory = "/run/meal-plan-${name}";
-      ExecStart = run name title;
+      ExecStart = run name;
+      ExecStartPost = "+${notify name title}";
     };
   };
 
