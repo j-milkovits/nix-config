@@ -22,6 +22,7 @@
 | vpn client | `wireguard.nix` | one address and one keypair per peer, the hub itself lives in `modules/server/` |
 | desktop effects | `home.nix` | blur and shadows cost battery on every frame, only the laptop turns them off, the desktop has a gpu to spare |
 | gpu in btop | `home.nix` | only the desktop has an nvidia card for btop to read |
+| gaming | `gaming.nix`, `home.nix` | only the desktop games, and flat acceleration would ruin the laptop touchpad |
 
 - `base/` sets `networking.firewall.enable = lib.mkDefault true`, so a host that says nothing is firewalled
 - opting out is a per-machine decision and has to be written down as one

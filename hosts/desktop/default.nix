@@ -13,6 +13,7 @@
     ./nvidia.nix
     ./sops.nix
     ./firewall.nix
+    ./gaming.nix
   ];
 
   networking.hostName = "desktop";
