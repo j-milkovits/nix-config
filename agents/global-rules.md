@@ -24,7 +24,7 @@
 - comments and docs state what is, never what was done - no "added", "changed", "now", "fixed"
 - one comment per fact, a line each, and only where the code does not say it itself
 - plain hyphens, never em-dashes or en-dashes
-- commits are conventional: `type(scope): description`, imperative, lowercase, no trailing period, 72 characters at most - the description says what the change does
+- commits are conventional: `type(scope): description`, imperative, lowercase, no trailing period, 72 characters at most - the description says what the change does, without articles: `add x and y`, not `add the x and the y`
 - documentation that describes a thing is updated in the same change that alters the thing
 
 ## Talking to me
