@@ -79,9 +79,18 @@ Each ends with a short summary (a few lines, plain text) that a notification can
 ### Sunday cook plan
 > part of the Saturday summary, short enough for a notification - what to cook, in what order, in what amount
 - one line per batch: recipe, multiplier (`x1`), portions, which portions to freeze (eaten more than 4 days after Sunday)
+- rice and crispy toppings on a batch (air-fried tofu on the dal) are cooked on the day: the batch is portioned without them, the week page says how much each day needs
 - the cooking order with rough times: seitan bases first, they need to cool - then the oven dish - stove dishes in parallel - cold things last (the kale salad, filling the overnight oats jars)
 - Sunday prep entries from the plan (`Sunday prep: <base>`) are batches too and go first
 - no overview of the week, the plan in Mealie has it
+
+## Week page
+> the artifact "Kitchen week" (https://claude.ai/artifact/KRzfGyH4kodsnZXsVHaop2): the Sunday cook day, then one card per day with its meals, what to cook fresh and the evening jobs
+- interactive only, after the Saturday list when the user asks - a scheduled run has no artifact access
+- built from the plan as it is now: the `WEEK` object in the page is replaced, the rest of the page stays
+- per meal: slot, recipe name and slug, where it comes from (`jar`, `fridge`, `thawed`, `cook`), one short line on what to do
+- `fresh`: the day's rice and crispy toppings in grams or packs
+- `tonight`: the next day's jar, freezer to fridge the evening before a thawed meal, a linked recipe the next day needs (the hummus)
 
 ## Not part of this skill
 - the schedule (systemd timers) and the notification (ntfy) live in the Nix config; a run calls one of the two tasks and passes the summary on

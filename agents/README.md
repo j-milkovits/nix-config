@@ -6,7 +6,7 @@
 agents/
 ├── global-rules.md   # how an agent works for me, on any repo - becomes ~/.claude/CLAUDE.md
 ├── skills/           # one folder per skill with a SKILL.md (Agent Skills format), linked into ~/.claude/skills/
-│   ├── meal-plan/      # the week's meal plan in Mealie (Friday) and the shopping list from it (Saturday)
+│   ├── meal-plan/      # the week's meal plan in Mealie (Friday) and the shopping list from it (Saturday), and the week page
 │   ├── mealie-import/  # recipes into the self-hosted Mealie, mapped onto the curated vocabulary
 │   └── rewe-basket/    # the Groceries list into the REWE delivery basket, products in products.tsv
 └── README.md
