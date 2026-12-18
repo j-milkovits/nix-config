@@ -130,6 +130,7 @@ in
       unitConfig.RequiresMountsFor = [ backupMount ];
       # copies every snapshot the box does not have yet
       preStart = lib.mkAfter ''
+        ${restic}${lib.concatMapStrings (o: " -o ${o}") offsiteOptions} unlock
         ${restic}${lib.concatMapStrings (o: " -o ${o}") offsiteOptions} copy --from-repo ${localRepo} --from-password-file ${passwordFile}
       '';
       serviceConfig.ExecStopPost = [ (writeStatus "offsite") ];
