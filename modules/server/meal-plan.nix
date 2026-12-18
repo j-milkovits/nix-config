@@ -6,7 +6,7 @@
 }:
 let
   # flips the timers on, the services run by hand either way
-  scheduled = false;
+  scheduled = true;
 
   # the prompt is the approval for that task's writes
   prompts = {
